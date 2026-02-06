@@ -1,10 +1,12 @@
-import { Bucket } from '@google-cloud/storage';
+import * as admin from 'firebase-admin';
+
+type StorageBucket = ReturnType<ReturnType<typeof admin.storage>['bucket']>;
 
 export class StorageService {
-  async generateSignedUrl(bucket, filename: string) {
+  async generateSignedUrl(bucket: StorageBucket, filename: string) {
     const options = {
-      version: 'v2',
-      action: 'read',
+      version: 'v2' as const,
+      action: 'read' as const,
       expires: '01-11-2100',
     };
 
@@ -13,7 +15,7 @@ export class StorageService {
   }
 
   async uploadMarkdownFilePath(
-    bucket: Bucket,
+    bucket: StorageBucket,
     prefixPath: string,
     destination: string,
     readmeData: string
@@ -27,7 +29,7 @@ export class StorageService {
   }
 
   async uploadImage(
-    bucket: Bucket,
+    bucket: StorageBucket,
     prefixPath: string,
     destination: string,
     imageData: string,
