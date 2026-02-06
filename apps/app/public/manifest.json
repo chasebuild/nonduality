@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "version": "1.0.0",
+  "name": "TabHub Extension",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5kHMfQ2YNQW7jD78hqfuztC2jVKMOt3/CoQHVjKDdPH0SV7KjEZoz7VWhwZgRW2bkCsa2gmN5vO8y2Mi/g5ZriNSpzxtydXmx2SFHPJTw9SkgmKdmj6z5cJOZ7cGxjIHBEYo3HnecwMGtHbHJLWrfYN4CYFHB78lT2jH20I/6UbQ8mVq88V/a3nwnCjeCwZMENNrtNcacLWjP58Nbt+azc2tWc8FA75uiCJdzoCvWPTImZIqrWs6pjCMdT9aW266StMyEF5WbG0z1bsLDn+EgxCz6yZ18Yb1ba0b6lN56qM1r6lrjpqjxvZK+W/fB/mRcQnTBk5SrBMaIe2Of8ajgQIDAQAB",
+  "description": "Search, manage and share tabs on your browser easily without any extra fee.",
+  "action": {
+    "default_icon": "mock-logo.png"
+  },
+  "permissions": ["tabs", "storage", "scripting"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "externally_connectable": {
+    "id": ["afbjlhknljajgfknandlilfgdiphmljn"],
+    "matches": ["http://*/*", "https://*/*", "<all_urls>"],
+    "accepts_tls_channel_id": false
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*", "<all_urls>"],
+      "js": ["content.js"]
+    }
+  ],
+  "icons": {
+    "128": "mock-logo.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["mock-logo.png", "mock-logo.png"],
+      "matches": []
+    }
+  ],
+  "commands": {
+    "_open_extension": {
+      "suggested_key": {
+        "default": "Ctrl+M",
+        "mac": "Command+M"
+      },
+      "global": true,
+      "description": "Shortcut to open extension"
+    }
+  }
+}

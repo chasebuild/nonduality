@@ -1,0 +1,55 @@
+name: Build and Deploy TabHub to S3
+on:
+  push:
+    branches: [main]
+jobs:
+  build-and-deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+    env:
+      DIST: build
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/cache@v3
+        with:
+          path: '**/node_modules'
+          key: ${{ runner.os }}-modules-${{ hashFiles('**/yarn.lock') }}
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '16.10.0'
+      - name: Install Dependencies
+        run: |
+          node --version
+          npm ci --production
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_BUCKET_REGION }}
+
+      - name: Install Dependencies
+        run: |
+          node --version
+          npm install
+
+      - name: Build Static Website
+        run: npm run build
+
+      - name: Empty S3 bucket
+        run: aws s3 rm s3://${{ secrets.AWS_BUCKET_FRONT }} --recursive
+
+      - name: Copy files to the production website with the AWS CLI
+        run: |
+          aws s3 sync . s3://${{ secrets.AWS_BUCKET_FRONT }}
+        working-directory: ${{ env.DIST }}
+
+      - name: Copy files to the production website with the AWS CLI
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.AWS_CLOUDFRONT_DIST_ID }} \
+            --paths "/*"
